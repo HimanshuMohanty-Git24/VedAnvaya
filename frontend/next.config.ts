@@ -92,7 +92,13 @@ const nextConfig: NextConfig = {
     },
     async rewrites() {
         const apiBase = (process.env.VEDAGRAPH_API_URL ?? "http://127.0.0.1:8000").replace(/\/+$/, "");
-        return [{ source: "/backend/:path*", destination: `${apiBase}/api/v1/:path*` }];
+        const vagdhenuBase = (process.env.VAGDHENU_URL ?? "http://127.0.0.1:8090").replace(/\/+$/, "");
+        const vagdhenuMlxBase = (process.env.VAGDHENU_MLX_URL ?? "http://127.0.0.1:7860").replace(/\/+$/, "");
+        return [
+            { source: "/backend/:path*", destination: `${apiBase}/api/v1/:path*` },
+            { source: "/vagdhenu/v1/narrate", destination: `${vagdhenuMlxBase}/v1/narrate` },
+            { source: "/vagdhenu/:path*", destination: `${vagdhenuBase}/:path*` },
+        ];
     },
     /*
      * Two names each for two surfaces, with one canonical address apiece.

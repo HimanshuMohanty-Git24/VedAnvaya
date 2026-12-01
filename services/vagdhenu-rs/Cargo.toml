@@ -1,0 +1,10 @@
+[package]
+name = "vagdhenu-rs"
+version = "0.1.0"
+edition = "2021"
+description = "Rust port of Vāgdhenu (prathoshap/vagdhenu) Sanskrit/Vedic text frontend (Kannada script routing, Laghu/Guru vrtta meter, Vedic svara contours) and local on-demand narration server."
+license = "Apache-2.0"
+
+[profile.release]
+opt-level = 3
+lto = true

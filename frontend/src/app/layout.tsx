@@ -1,7 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Inter, Noto_Serif_Devanagari } from "next/font/google";
+import {
+    Fraunces,
+    Inter,
+    Newsreader,
+    Noto_Sans_Devanagari,
+    Noto_Serif_Devanagari,
+    Noto_Serif_Gujarati,
+    Playfair_Display,
+} from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
+import { AcrylicViewportShell } from "@/components/shell/acrylic-viewport-shell";
 import { SiteFooter } from "@/components/shell/site-footer";
 import { SiteHeader } from "@/components/shell/site-header";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -32,11 +41,41 @@ const inter = Inter({
     display: "swap",
 });
 
-/** Devanagari verse, which is the Samaveda and the Yajurveda. */
+/** Devanagari verse, with bold weights for crisp mobile legibility. */
 const notoDevanagari = Noto_Serif_Devanagari({
     variable: "--font-noto-deva",
     subsets: ["devanagari"],
-    weight: ["400", "500"],
+    weight: ["400", "500", "600", "700"],
+    display: "swap",
+});
+
+const notoSansDevanagari = Noto_Sans_Devanagari({
+    variable: "--font-noto-deva-sans",
+    subsets: ["devanagari"],
+    weight: ["400", "500", "600", "700"],
+    display: "swap",
+});
+
+const notoSerifGujarati = Noto_Serif_Gujarati({
+    variable: "--font-noto-gujarati",
+    subsets: ["gujarati"],
+    weight: ["400", "500", "600", "700"],
+    display: "swap",
+});
+
+/** Royal editorial / newspaper serif for Roman & English captions. */
+const playfairDisplay = Playfair_Display({
+    variable: "--font-royal-display",
+    subsets: ["latin", "latin-ext"],
+    weight: ["400", "500", "600", "700"],
+    display: "swap",
+});
+
+const newsreader = Newsreader({
+    variable: "--font-royal-serif",
+    subsets: ["latin", "latin-ext"],
+    weight: ["400", "500", "600"],
+    style: ["normal", "italic"],
     display: "swap",
 });
 
@@ -76,12 +115,12 @@ const charis = localFont({
 export const metadata: Metadata = {
     metadataBase: siteUrl,
     title: {
-        default: "VedAnvaya — The Vedas, connected",
-        template: "%s — VedAnvaya",
+        default: "Vedarūpa — वेदरूप · The Vedas & Itihāsa, connected",
+        template: "%s — Vedarūpa",
     },
     description:
-        "Read the four Vedic Samhitas as one connected corpus. Mantras, deities, seers, rites and shared wording, with the evidence behind every connection and a plain statement of what is not held.",
-    applicationName: "VedAnvaya",
+        "Read the four Vedic Samhitas and Vālmīki Rāmāyaṇa as one connected corpus. Devanagari mantras, deities, seers, characters, rites and shared wording.",
+    applicationName: "Vedarūpa",
     manifest: "/manifest.webmanifest",
     robots: {
         index: process.env.NODE_ENV === "production",
@@ -89,9 +128,9 @@ export const metadata: Metadata = {
     },
     openGraph: {
         type: "website",
-        siteName: "VedAnvaya",
-        title: "VedAnvaya — The Vedas, connected",
-        description: "Four Samhitas, one corpus, and the evidence behind every connection.",
+        siteName: "Vedarūpa",
+        title: "Vedarūpa — वेदरूप · The Vedas & Itihāsa, connected",
+        description: "Four Samhitas and Itihāsa, one obsidian-gold sacred knowledge graph.",
         images: [socialImage],
     },
     twitter: { card: "summary_large_image", images: [socialImage.url] },
@@ -123,7 +162,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <html
             lang="en"
             suppressHydrationWarning
-            className={`${fraunces.variable} ${inter.variable} ${notoDevanagari.variable} ${charis.variable}`}
+            className={`${fraunces.variable} ${inter.variable} ${notoDevanagari.variable} ${notoSansDevanagari.variable} ${notoSerifGujarati.variable} ${playfairDisplay.variable} ${newsreader.variable} ${charis.variable}`}
         >
             <body>
                 <ThemeProvider>
@@ -134,9 +173,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                     <a className="va-skip-link" href="#main">
                         Skip to content
                     </a>
-                    <SiteHeader />
-                    <main id="main">{children}</main>
-                    <SiteFooter />
+                    <AcrylicViewportShell>
+                        <SiteHeader />
+                        <div className="va-acrylic-scroll">
+                            <main id="main">{children}</main>
+                            <SiteFooter />
+                        </div>
+                    </AcrylicViewportShell>
                 </ThemeProvider>
             </body>
         </html>

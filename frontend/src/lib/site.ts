@@ -13,7 +13,7 @@ export const socialImage = {
     url: "/brand/og.png",
     width: 1200,
     height: 630,
-    alt: "VedAnvaya — The Vedas, connected",
+    alt: "Vedarūpa — वेदरूप · The Vedas & Itihāsa, connected",
 };
 
 type PageMetadata = {
@@ -32,7 +32,7 @@ export function pageMetadata({ title, description, pathname }: PageMetadata): Me
         alternates: { canonical: pathname },
         openGraph: {
             type: "website",
-            siteName: "VedAnvaya",
+            siteName: "Vedarūpa",
             title,
             description,
             url: pathname,

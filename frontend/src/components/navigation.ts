@@ -54,6 +54,11 @@ export const PRIMARY_NAV: NavItem[] = [
  * read and want to know the edge of.
  */
 export const SECONDARY_NAV: NavItem[] = [
+    {
+        href: "/devanagari-search",
+        label: "देवनागरी खोज",
+        description: "Strict Devanagari & Vedic Unicode shloka finder",
+    },
     { href: "/limits", label: "Limits", description: "What this corpus cannot answer, and why" },
     {
         href: "/insights",

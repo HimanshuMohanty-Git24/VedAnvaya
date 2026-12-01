@@ -1,0 +1,480 @@
+/* ==========================================================================
+ * Devatā Blazing 3D Superpower Roop Stage & Neo4j Mythic Power Selector
+ * ========================================================================== */
+
+.va-devata-roop-stage {
+    position: relative;
+    overflow: hidden;
+    border: 1.5px solid color-mix(in srgb, var(--roop-accent, #f59e0b) 48%, transparent);
+    border-radius: 6px;
+    margin-bottom: var(--va-space-2xl);
+    box-shadow:
+        0 26px 70px rgba(0, 0, 0, 0.65),
+        0 0 60px color-mix(in srgb, var(--roop-primary, #1d4ed8) 28%, transparent),
+        inset 0 1px 0 rgba(255, 250, 235, 0.22);
+}
+
+.va-devata-roop-bg {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-size: cover;
+    background-position: center 18%;
+    filter: saturate(1.22) contrast(1.08);
+    -webkit-mask-image: linear-gradient(
+        180deg,
+        rgba(0, 0, 0, 0.95) 0%,
+        rgba(0, 0, 0, 0.72) 48%,
+        rgba(0, 0, 0, 0.18) 84%,
+        rgba(0, 0, 0, 0.04) 100%
+    );
+    mask-image: linear-gradient(
+        180deg,
+        rgba(0, 0, 0, 0.95) 0%,
+        rgba(0, 0, 0, 0.72) 48%,
+        rgba(0, 0, 0, 0.18) 84%,
+        rgba(0, 0, 0, 0.04) 100%
+    );
+    will-change: opacity, transform;
+}
+
+.va-devata-roop-halo {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    mix-blend-mode: screen;
+    background:
+        radial-gradient(
+            ellipse 62% 48% at 72% 18%,
+            color-mix(in oklch, var(--roop-glow, oklch(0.76 0.19 235)) 42%, transparent),
+            transparent 70%
+        ),
+        radial-gradient(
+            ellipse 50% 42% at 18% 82%,
+            color-mix(in srgb, var(--roop-secondary, #f59e0b) 26%, transparent),
+            transparent 72%
+        );
+}
+
+.va-devata-roop-inner {
+    position: relative;
+    z-index: 2;
+    padding: clamp(1.25rem, 3.5vw, 2.25rem);
+    display: flex;
+    flex-direction: column;
+    gap: 1.35rem;
+}
+
+.va-devata-roop-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.va-devata-neo4j-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.35rem 0.75rem;
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 245, 224, 0.22);
+    background: rgba(10, 12, 18, 0.68);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    font-family: var(--va-font-mono, ui-monospace, monospace);
+    font-size: 0.74rem;
+    color: #f3ead8;
+}
+
+.va-devata-neo4j-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 9999px;
+    background: var(--roop-accent, #38bdf8);
+    box-shadow: 0 0 10px var(--roop-accent, #38bdf8);
+}
+
+.va-devata-scheme-name {
+    padding-inline-start: 0.5rem;
+    border-inline-start: 1px solid rgba(255, 245, 224, 0.22);
+    color: #ffe299;
+    font-family: var(--va-font-ui);
+    font-weight: 600;
+}
+
+.va-devata-topbar-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.va-devata-swatches {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+    padding: 0.32rem 0.55rem;
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 245, 224, 0.2);
+    background: rgba(10, 12, 18, 0.62);
+}
+
+.va-devata-swatches span {
+    width: 0.85rem;
+    height: 0.85rem;
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+}
+
+.va-devata-roop-headline {
+    max-width: 52rem;
+}
+
+.va-devata-roop-eyebrow {
+    margin: 0 0 0.4rem;
+    font-family: var(--va-font-ui);
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--roop-accent, #38bdf8);
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
+}
+
+.va-devata-roop-title {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.75rem;
+    font-size: clamp(34px, 6.2vw, 58px);
+    line-height: 1.15;
+    font-weight: 700;
+    color: #ffffff;
+    text-shadow:
+        0 4px 24px rgba(0, 0, 0, 0.82),
+        0 0 36px color-mix(in oklch, var(--roop-glow, oklch(0.76 0.19 235)) 50%, transparent);
+}
+
+.va-devata-roop-roman {
+    font-family: var(--va-font-royal-display);
+    font-size: clamp(22px, 3.6vw, 34px);
+    font-weight: 700;
+    color: #ffe4a3;
+}
+
+.va-devata-roop-tagline {
+    margin: 0.55rem 0 0;
+    font-family: var(--va-font-royal-display);
+    font-size: clamp(18px, 2.5vw, 22px);
+    font-weight: 700;
+    color: #fff6e0;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.82);
+}
+
+.va-devata-roop-brief {
+    margin: 0.65rem 0 0;
+    font-family: var(--va-font-royal);
+    font-size: clamp(16px, 2.2vw, 19px);
+    line-height: 1.65;
+    font-weight: 500;
+    color: #f3ecde;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.78);
+}
+
+.va-devata-epithet-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.42rem;
+    margin-top: 0.85rem;
+}
+
+.va-devata-epithet-chip {
+    padding: 0.22rem 0.6rem;
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 232, 176, 0.34);
+    background: rgba(12, 14, 20, 0.58);
+    font-size: 0.82rem;
+    color: #ffe6a8;
+}
+
+/* Mode Selector Bar */
+.va-devata-mode-bar {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.6rem;
+}
+
+@media (max-width: 48rem) {
+    .va-devata-mode-bar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.va-devata-mode-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.22rem;
+    padding: 0.65rem 0.85rem;
+    border-radius: 4px;
+    border: 1.5px solid rgba(255, 245, 224, 0.2);
+    background: rgba(11, 13, 20, 0.72);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: #e5dfd2;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+}
+
+.va-devata-mode-tab:hover {
+    border-color: var(--roop-accent, #38bdf8);
+    transform: translateY(-1px);
+}
+
+.va-devata-mode-tab.is-active {
+    border-color: var(--roop-accent, #38bdf8);
+    background: linear-gradient(
+        160deg,
+        color-mix(in srgb, var(--roop-primary, #1d4ed8) 38%, rgba(12, 14, 22, 0.9)),
+        rgba(10, 12, 18, 0.92)
+    );
+    color: #ffffff;
+    box-shadow: 0 0 24px color-mix(in srgb, var(--roop-accent, #38bdf8) 32%, transparent);
+}
+
+.va-devata-mode-tab-head {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-weight: 700;
+    font-size: 0.92rem;
+}
+
+.va-devata-mode-tab-cost {
+    font-family: var(--va-font-mono, ui-monospace, monospace);
+    font-size: 0.72rem;
+    color: #ffd985;
+}
+
+/* Active Power Panel */
+.va-devata-power-panel {
+    padding: 1.25rem;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 245, 224, 0.18);
+    background: rgba(9, 11, 17, 0.78);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+}
+
+.va-devata-fusion-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr);
+    gap: 1.25rem;
+    align-items: start;
+}
+
+@media (max-width: 54rem) {
+    .va-devata-fusion-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.va-devata-tier-badge {
+    display: inline-block;
+    padding: 0.22rem 0.6rem;
+    border-radius: 3px;
+    font-family: var(--va-font-mono, ui-monospace, monospace);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.55rem;
+}
+
+.va-devata-tier-badge.is-fusion {
+    background: color-mix(in srgb, var(--roop-secondary, #f59e0b) 24%, transparent);
+    border: 1px solid var(--roop-secondary, #f59e0b);
+    color: #ffe6a8;
+}
+
+.va-devata-tier-badge.is-primitive {
+    background: color-mix(in srgb, var(--roop-accent, #38bdf8) 20%, transparent);
+    border: 1px solid var(--roop-accent, #38bdf8);
+    color: #e0f2fe;
+}
+
+.va-devata-fusion-title {
+    margin: 0 0 0.45rem;
+    font-family: var(--va-font-royal-display);
+    font-size: clamp(20px, 3vw, 27px);
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.va-devata-fusion-summary,
+.va-devata-primitive-domain {
+    margin: 0 0 0.75rem;
+    font-family: var(--va-font-royal);
+    font-size: 1rem;
+    line-height: 1.6;
+    color: #ece6d8;
+}
+
+.va-devata-superpower-callout {
+    padding: 0.65rem 0.85rem;
+    border-left: 3px solid var(--roop-accent, #38bdf8);
+    background: rgba(255, 255, 255, 0.04);
+    font-size: 0.94rem;
+    line-height: 1.55;
+    color: #fff8e7;
+    margin-bottom: 0.6rem;
+}
+
+.va-devata-weapon-line {
+    font-size: 0.88rem;
+    color: #ffd985;
+}
+
+.va-devata-stats-box {
+    padding: 0.9rem 1rem;
+    border: 1px solid rgba(255, 245, 224, 0.14);
+    background: rgba(255, 255, 255, 0.03);
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+}
+
+.va-devata-stats-heading {
+    margin: 0 0 0.2rem;
+    font-family: var(--va-font-mono, ui-monospace, monospace);
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    color: var(--roop-accent, #38bdf8);
+}
+
+.va-devata-stat-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.va-devata-stat-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #f3ead8;
+}
+
+.va-devata-stat-track {
+    height: 6px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.1);
+    overflow: hidden;
+}
+
+.va-devata-stat-fill {
+    height: 100%;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, var(--roop-primary, #1d4ed8), var(--roop-secondary, #f59e0b));
+    box-shadow: 0 0 12px var(--roop-accent, #38bdf8);
+}
+
+/* 3 Pillar Cards */
+.va-devata-pillars {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+@media (max-width: 52rem) {
+    .va-devata-pillars {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.va-devata-pillar-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.3rem;
+    padding: 0.85rem 0.95rem;
+    border-radius: 4px;
+    border: 1px solid color-mix(in srgb, var(--pillar-color, #f59e0b) 42%, transparent);
+    background: rgba(255, 255, 255, 0.03);
+    text-align: left;
+    cursor: pointer;
+    transition: transform 150ms ease, border-color 150ms ease, background 150ms ease;
+}
+
+.va-devata-pillar-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--pillar-color, #f59e0b);
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.va-devata-pillar-kicker {
+    font-family: var(--va-font-mono, ui-monospace, monospace);
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--pillar-color, #f59e0b);
+}
+
+.va-devata-pillar-name {
+    font-family: var(--va-font-royal-display);
+    font-size: 1.05rem;
+    color: #ffffff;
+}
+
+.va-devata-pillar-power {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: #ffe299;
+}
+
+.va-devata-pillar-desc {
+    margin: 0.15rem 0 0;
+    font-size: 0.84rem;
+    line-height: 1.5;
+    color: rgba(243, 234, 216, 0.82);
+}
+
+.va-devata-upgrade-btn {
+    width: fit-content;
+    padding: 0.55rem 1rem;
+    border-radius: 4px;
+    border: 1.5px solid var(--roop-secondary, #f59e0b);
+    background: color-mix(in srgb, var(--roop-secondary, #f59e0b) 18%, rgba(12, 14, 20, 0.9));
+    color: #fff2be;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+
+/* De-emphasized Collapsible "Across the four Vedas" Corpus Drawer */
+.va-deity-corpus-drawer {
+    margin-top: var(--va-space-xl);
+    border: 1px solid rgba(201, 162, 92, 0.24);
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.va-deity-corpus-summary {
+    padding: 0.9rem 1.15rem;
+    cursor: pointer;
+    font-family: var(--va-font-ui);
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--va-text-secondary);
+}
+
+.va-deity-corpus-body {
+    padding: 0 1.15rem 1.25rem;
+}

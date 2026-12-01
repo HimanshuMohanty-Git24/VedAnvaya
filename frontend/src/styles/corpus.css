@@ -1065,3 +1065,760 @@
         background-position: 0 0;
     }
 }
+
+/* ====================================== Scrollable Jumpable Mantra Card Grid - */
+
+.va-grid-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--va-space-md);
+    margin-bottom: var(--va-space-sm);
+}
+
+.va-grid-jumpform {
+    display: inline-flex;
+    align-items: stretch;
+    border: 1px solid rgba(201, 162, 92, 0.35);
+    background: #14110d;
+}
+
+.va-grid-jumpinput {
+    width: 11.5rem;
+    padding: 0.35rem 0.65rem;
+    border: 0;
+    background: transparent;
+    color: #efe6d5;
+    font-size: var(--va-text-xs);
+    outline: none;
+}
+
+.va-grid-jumpinput::placeholder {
+    color: rgba(239, 230, 213, 0.45);
+}
+
+.va-grid-jumpbtn {
+    padding: 0.35rem 0.75rem;
+    border: 0;
+    border-inline-start: 1px solid rgba(201, 162, 92, 0.3);
+    background: rgba(201, 162, 92, 0.12);
+    color: #e2be79;
+    font-size: var(--va-text-2xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 150ms ease, color 150ms ease;
+}
+
+.va-grid-jumpbtn:hover,
+.va-grid-jumpbtn:focus-visible {
+    background: rgba(201, 162, 92, 0.25);
+    color: #f6e2b3;
+}
+
+/* Horizontal scrollable jump strip */
+.va-grid-jumpbar {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    overflow-x: auto;
+    padding: 0.45rem 0.2rem 0.65rem;
+    margin-bottom: var(--va-space-md);
+    border-bottom: 1px solid rgba(201, 162, 92, 0.2);
+    scrollbar-width: thin;
+    scrollbar-color: rgba(201, 162, 92, 0.45) transparent;
+}
+
+.va-grid-jumppill {
+    flex: 0 0 auto;
+    min-width: 2.1rem;
+    padding: 0.24rem 0.55rem;
+    border: 1px solid rgba(201, 162, 92, 0.26);
+    background: #14110d;
+    color: #d9c7a3;
+    font-size: var(--va-text-xs);
+    cursor: pointer;
+    transition: border-color 150ms ease, background 150ms ease, color 150ms ease;
+}
+
+.va-grid-jumppill:hover,
+.va-grid-jumppill:focus-visible,
+.va-grid-jumppill.is-active {
+    border-color: #d6ad60;
+    background: rgba(214, 173, 96, 0.18);
+    color: #fff3d6;
+}
+
+/* Scrollable grid container */
+.va-mantra-grid-scroll {
+    max-height: 72vh;
+    overflow-y: auto;
+    padding: 0.25rem 0.35rem 0.5rem 0;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(201, 162, 92, 0.45) transparent;
+}
+
+.va-mantra-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(18.5rem, 1fr));
+    gap: 1.15rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.va-mantra-card-slot {
+    display: flex;
+    transition: transform 180ms ease;
+}
+
+.va-mantra-card-slot.is-jumped .va-mantra-card {
+    border-color: #e6bf72;
+    box-shadow: 0 0 0 1px #e6bf72, 0 0 28px rgba(214, 173, 96, 0.28);
+}
+
+/* Individual dark-gold editorial card (modeled on reference pack grid) */
+.va-mantra-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 17.5rem;
+    padding: 1.15rem 1.25rem 0.95rem;
+    border: 1px solid rgba(201, 162, 92, 0.28);
+    border-radius: 0;
+    background:
+        linear-gradient(180deg, rgba(38, 29, 17, 0.95) 0%, #12100d 38%, #0e0c0a 100%);
+    color: #f3ead8;
+    text-align: center;
+    text-decoration: none;
+    overflow: hidden;
+    cursor: pointer;
+    font: inherit;
+    transition: border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+}
+
+.va-mantra-card:hover,
+.va-mantra-card:focus-visible {
+    border-color: rgba(226, 190, 121, 0.78);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    outline: none;
+}
+
+.va-mantra-card:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.va-mantra-card-aura {
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 6.5rem;
+    background:
+        radial-gradient(ellipse 80% 90% at 50% 0%, rgba(214, 173, 96, 0.24), transparent 72%);
+    pointer-events: none;
+}
+
+.va-mantra-card-head {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(226, 190, 121, 0.78);
+}
+
+.va-mantra-card-no {
+    font-family: var(--va-font-serif, Georgia, serif);
+    font-style: italic;
+    letter-spacing: 0.04em;
+    text-transform: none;
+    color: rgba(226, 190, 121, 0.68);
+}
+
+.va-mantra-card-body {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    padding: 1.35rem 0.25rem 1.1rem;
+    flex: 1;
+}
+
+.va-mantra-card-deva {
+    margin: 0;
+    font-size: 1.55rem;
+    line-height: 1.35;
+    color: #f6ead4;
+    text-shadow: 0 2px 14px rgba(214, 173, 96, 0.22);
+}
+
+.va-mantra-card-cite {
+    margin: 0;
+    font-family: var(--va-font-serif, Georgia, serif);
+    font-size: 0.92rem;
+    color: rgba(243, 234, 216, 0.72);
+}
+
+.va-mantra-card-preview {
+    margin: 0.45rem 0 0;
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: rgba(243, 234, 216, 0.88);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.va-mantra-card-stats {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid rgba(201, 162, 92, 0.18);
+    border-bottom: 1px solid rgba(201, 162, 92, 0.18);
+    padding: 0.6rem 0;
+    margin-top: 0.35rem;
+}
+
+.va-mantra-card-stats > div {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.15rem;
+    padding: 0 0.25rem;
+}
+
+.va-mantra-card-stats > div + div {
+    border-inline-start: 1px solid rgba(201, 162, 92, 0.16);
+}
+
+.va-mantra-stat-label {
+    font-size: 0.62rem;
+    letter-spacing: 0.12em;
+    color: rgba(226, 190, 121, 0.56);
+}
+
+.va-mantra-stat-val {
+    font-size: 0.92rem;
+    font-weight: 500;
+    color: #f3ead8;
+}
+
+.va-mantra-card-foot {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-top: 0.7rem;
+    font-size: 0.72rem;
+}
+
+.va-mantra-card-key {
+    font-family: var(--va-font-mono, ui-monospace, monospace);
+    font-size: 0.66rem;
+    color: rgba(243, 234, 216, 0.48);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.va-mantra-card-cta {
+    flex-shrink: 0;
+    color: #e2be79;
+    font-weight: 500;
+    transition: transform 150ms ease, color 150ms ease;
+}
+
+.va-mantra-card:hover .va-mantra-card-cta,
+.va-mantra-card:focus-visible .va-mantra-card-cta {
+    color: #fae1a8;
+    transform: translateX(2px);
+}
+
+.va-mantra-card.is-selected {
+    border-color: #e6bf72;
+    box-shadow: 0 0 0 1px #e6bf72, 0 0 26px rgba(214, 173, 96, 0.24);
+}
+
+/* Inline Selected Mantra Inspector (Devanagari + Meaning + Aṣṭādhyāyī breakdown) */
+.va-mantra-inspector {
+    margin-bottom: var(--va-space-lg);
+    padding: 1.35rem 1.5rem;
+    border: 1.5px solid rgba(226, 190, 121, 0.55);
+    background: linear-gradient(180deg, #17130d 0%, #100e0b 100%);
+    color: #f3ead8;
+}
+
+.va-mantra-inspector-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--va-space-md);
+    padding-bottom: 0.8rem;
+    border-bottom: 1px solid rgba(201, 162, 92, 0.22);
+}
+
+.va-mantra-inspector-cite {
+    margin: 0 0 0.15rem;
+    font-family: var(--va-font-serif, Georgia, serif);
+    font-size: 1.1rem;
+    color: #f6e2b3;
+}
+
+.va-mantra-inspector-actions {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem;
+}
+
+.va-mantra-inspector-link {
+    padding: 0.3rem 0.7rem;
+    border: 1px solid rgba(226, 190, 121, 0.45);
+    color: #e2be79;
+    font-size: var(--va-text-xs);
+    text-decoration: none;
+}
+
+.va-mantra-inspector-link:hover {
+    background: rgba(226, 190, 121, 0.16);
+    color: #fff3d6;
+}
+
+.va-mantra-inspector-close {
+    padding: 0.25rem 0.55rem;
+    border: 1px solid rgba(201, 162, 92, 0.28);
+    background: transparent;
+    color: #d9c7a3;
+    cursor: pointer;
+}
+
+.va-mantra-inspector-deva {
+    margin: 1.15rem 0;
+    font-size: clamp(1.32rem, 1.1rem + 0.9vw, 1.85rem);
+    line-height: 2.05;
+    color: #f8efe0;
+}
+
+.va-mantra-inspector-label {
+    margin: 0 0 0.4rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #e2be79;
+}
+
+.va-mantra-inspector-meaning,
+.va-mantra-inspector-concepts,
+.va-mantra-inspector-block {
+    margin-top: 1rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid rgba(201, 162, 92, 0.18);
+}
+
+.va-mantra-inspector-trans {
+    margin: 0;
+    font-size: 0.98rem;
+    line-height: 1.65;
+    color: rgba(243, 234, 216, 0.92);
+}
+
+.va-mantra-inspector-by {
+    margin: 0.35rem 0 0;
+    font-size: 0.76rem;
+    color: rgba(243, 234, 216, 0.56);
+}
+
+.va-mantra-concept-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.va-mantra-concept-chip {
+    padding: 0.18rem 0.55rem;
+    border: 1px solid rgba(226, 190, 121, 0.35);
+    background: rgba(226, 190, 121, 0.09);
+    color: #f6e2b3;
+    font-size: 0.78rem;
+}
+
+.va-inspector-pada {
+    border-color: rgba(201, 162, 92, 0.22);
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.va-inspector-pada .va-ashtadhyayi-word {
+    color: #f8efe0;
+}
+
+.va-inspector-pada .va-ashtadhyayi-varnas {
+    color: rgba(243, 234, 216, 0.78);
+}
+
+.va-inspector-pada .va-ashtadhyayi-meta {
+    color: rgba(226, 190, 121, 0.72);
+}
+
+.va-inspector-pada .va-ashtadhyayi-role {
+    color: #e2be79;
+}
+
+/* ====================================== Strict Devanagari Shloka Finder - */
+
+.va-deva-finder {
+    max-width: 74rem;
+    margin: 0 auto;
+    padding: var(--va-space-xl) 0 var(--va-space-3xl);
+}
+
+.va-deva-finder-head {
+    margin-bottom: var(--va-space-2xl);
+}
+
+.va-deva-finder-eyebrow {
+    margin: 0 0 0.4rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.14em;
+    color: #c9a25c;
+}
+
+.va-deva-finder-head h1 {
+    margin: 0 0 0.5rem;
+    font-size: clamp(2rem, 1.5rem + 1.8vw, 2.8rem);
+}
+
+.va-deva-finder-sub {
+    margin: 0;
+    font-size: var(--va-text-sm);
+    color: var(--va-text-secondary);
+    line-height: 1.6;
+}
+
+.va-deva-finder-sub kbd,
+.va-deva-tooltip kbd {
+    padding: 0.1rem 0.35rem;
+    border: 1px solid rgba(201, 162, 92, 0.45);
+    background: rgba(201, 162, 92, 0.1);
+    font-family: var(--va-font-mono, ui-monospace, monospace);
+    font-size: 0.78em;
+}
+
+/* Relative stage so the floating tooltip NEVER shifts layout or messes up scroll */
+.va-deva-input-stage {
+    position: relative;
+    margin-top: 3.75rem;
+    margin-bottom: var(--va-space-xl);
+}
+
+.va-deva-tooltip {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(100% + 0.55rem);
+    z-index: 30;
+    padding: 0.6rem 0.95rem;
+    border: 1px solid rgba(226, 190, 121, 0.65);
+    background: #14110c;
+    color: #f6e2b3;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+    pointer-events: none;
+    font-size: var(--va-text-xs);
+}
+
+.va-deva-tooltip.is-warning {
+    border-color: #d97706;
+    background: #1f140a;
+    color: #fde68a;
+}
+
+.va-deva-tooltip.is-highlight {
+    border-color: #e6bf72;
+    box-shadow: 0 0 0 1px rgba(230, 191, 114, 0.35), 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+
+.va-deva-tooltip-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.25rem;
+}
+
+.va-deva-tooltip-badge {
+    color: #e2be79;
+    font-weight: 600;
+}
+
+.va-deva-tooltip-block {
+    font-family: var(--va-font-mono, ui-monospace, monospace);
+    font-size: 0.7rem;
+    color: rgba(243, 234, 216, 0.75);
+}
+
+.va-deva-tooltip-preview {
+    margin: 0;
+    font-size: 1.05rem;
+    line-height: 1.5;
+    color: #fff5e0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.va-deva-input-box {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.55rem 0.9rem;
+    border: 1.5px solid rgba(201, 162, 92, 0.55);
+    background: #12100d;
+}
+
+.va-deva-input-box:focus-within {
+    border-color: #e6bf72;
+    box-shadow: 0 0 0 1px rgba(230, 191, 114, 0.4);
+}
+
+.va-deva-input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    color: #f8efe0;
+    font-size: 1.35rem;
+    line-height: 1.6;
+    outline: none;
+}
+
+.va-deva-input::placeholder {
+    color: rgba(243, 234, 216, 0.38);
+}
+
+.va-deva-counter {
+    flex-shrink: 0;
+    font-family: var(--va-font-mono, ui-monospace, monospace);
+    font-size: 0.72rem;
+    color: rgba(226, 190, 121, 0.68);
+}
+
+.va-deva-clear {
+    border: 1px solid rgba(201, 162, 92, 0.35);
+    background: transparent;
+    color: #e2be79;
+    padding: 0.2rem 0.5rem;
+    cursor: pointer;
+}
+
+.va-deva-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.7rem;
+}
+
+.va-deva-chip {
+    padding: 0.28rem 0.65rem;
+    border: 1px solid rgba(201, 162, 92, 0.3);
+    background: #14110d;
+    color: #f3ead8;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: border-color 140ms ease, background 140ms ease;
+}
+
+.va-deva-chip:hover {
+    border-color: #e6bf72;
+    background: rgba(226, 190, 121, 0.16);
+}
+
+/* Scrollable results container — completely isolated from tooltip */
+.va-deva-results-wrap {
+    border: 1px solid rgba(201, 162, 92, 0.25);
+    background: rgba(18, 16, 13, 0.55);
+    padding: 1rem 1.15rem;
+}
+
+.va-deva-results-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.85rem;
+    padding-bottom: 0.55rem;
+    border-bottom: 1px solid rgba(201, 162, 92, 0.18);
+    font-size: var(--va-text-sm);
+    color: #e2be79;
+}
+
+.va-deva-status {
+    font-size: var(--va-text-xs);
+    color: var(--va-text-tertiary);
+}
+
+.va-deva-results-scroll {
+    max-height: 58vh;
+    overflow-y: auto;
+    padding-right: 0.25rem;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(201, 162, 92, 0.45) transparent;
+}
+
+.va-deva-hit-card {
+    cursor: default;
+}
+
+.va-deva-empty {
+    margin: 1.5rem 0;
+    text-align: center;
+    color: var(--va-text-secondary);
+    font-size: var(--va-text-sm);
+}
+
+/* Allowed Unicode blocks reference cards */
+.va-deva-blocks {
+    margin-top: var(--va-space-2xl);
+}
+
+.va-deva-blocks-title {
+    margin: 0 0 var(--va-space-md);
+    font-size: var(--va-text-sm);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #c9a25c;
+}
+
+.va-deva-blocks-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    gap: 0.85rem;
+}
+
+.va-deva-block-card {
+    padding: 0.9rem 1rem;
+    border: 1px solid rgba(201, 162, 92, 0.24);
+    background: #12100d;
+    color: #f3ead8;
+}
+
+.va-deva-block-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.3rem;
+}
+
+.va-deva-block-top code {
+    font-size: 0.72rem;
+    color: #e2be79;
+}
+
+.va-deva-block-name {
+    margin: 0 0 0.35rem;
+    font-size: 0.76rem;
+    color: rgba(243, 234, 216, 0.72);
+}
+
+.va-deva-block-note {
+    margin: 0;
+    font-size: 0.76rem;
+    line-height: 1.5;
+    color: rgba(243, 234, 216, 0.58);
+}
+
+/* =================================== 3D Acrylic Viewport-Contained Pane - */
+
+.va-acrylic-stage {
+    position: relative;
+    height: 100dvh;
+    width: 100vw;
+    overflow: hidden;
+    padding: clamp(0.75rem, 1.5vw, 1.5rem);
+    perspective: 1400px;
+    background: #0a0907;
+}
+
+.va-acrylic-backdrop {
+    position: absolute;
+    inset: -6%;
+    z-index: 0;
+    transform-style: preserve-3d;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.va-acrylic-orb {
+    position: absolute;
+    border-radius: 9999px;
+    filter: blur(72px);
+    opacity: 0.42;
+}
+
+.va-acrylic-orb-gold {
+    top: -12%;
+    left: 8%;
+    width: 34rem;
+    height: 34rem;
+    background: radial-gradient(circle, rgba(214, 173, 96, 0.65), transparent 70%);
+}
+
+.va-acrylic-orb-indigo {
+    bottom: -16%;
+    right: 6%;
+    width: 36rem;
+    height: 36rem;
+    background: radial-gradient(circle, rgba(59, 130, 246, 0.35), transparent 72%);
+}
+
+.va-acrylic-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(201, 162, 92, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(201, 162, 92, 0.06) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse 75% 75% at 50% 50%, black 40%, transparent 100%);
+}
+
+.va-acrylic-pane {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+    border: 1px solid rgba(201, 162, 92, 0.32);
+    background: color-mix(in srgb, var(--va-surface-base, #11100d) 82%, transparent);
+    backdrop-filter: blur(22px) saturate(145%);
+    -webkit-backdrop-filter: blur(22px) saturate(145%);
+    box-shadow:
+        0 24px 64px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 245, 224, 0.08);
+}
+
+.va-acrylic-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(201, 162, 92, 0.45) transparent;
+}

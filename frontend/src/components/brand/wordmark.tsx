@@ -36,7 +36,7 @@ export function Wordmark({ className, plain = false, tagline = false }: Wordmark
                  * "Ved, image, Anvaya".
                  */}
                 <span className="va-wordmark-name">
-                    Ved
+                    Veda
                     {plain ? null : (
                         <span className="va-wordmark-diamond" aria-hidden="true">
                             <svg viewBox="-10 -10 20 20" fill="currentColor">
@@ -44,9 +44,11 @@ export function Wordmark({ className, plain = false, tagline = false }: Wordmark
                             </svg>
                         </span>
                     )}
-                    Anvaya
+                    rūpa
                 </span>
-                {tagline ? <span className="va-wordmark-tagline">The Vedas, connected.</span> : null}
+                {tagline ? (
+                    <span className="va-wordmark-tagline">वेदरूप · The Vedas &amp; Itihāsa, connected.</span>
+                ) : null}
             </span>
         </span>
     );

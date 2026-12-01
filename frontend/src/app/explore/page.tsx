@@ -13,6 +13,13 @@ export const metadata = {
  */
 const LENSES = [
     {
+        href: "/explore/ramayana/read/2.9?v=vr%3A2.9.3",
+        title: "Vālmīki Rāmāyaṇa · Sarga 2.9 (vr:2.9.3)",
+        blurb: "Ayodhyākāṇḍa Sarga 9 with Devanagari over Romanized IAST, verbalized 3-language switcher, 3D illuminated vibrating character graph, and Yugo Sako-inspired scene plate.",
+        reads: "Vālmīki Rāmāyaṇa Ayodhyākāṇḍa 2.9.1–2.9.5, speaker attribution, 3D sarga character graph",
+        limit: "Curated sarga study aligned to Valmiki's sequence and classical cel-animation staging.",
+    },
+    {
         href: "/devatas",
         title: "Deities",
         blurb: "Who is invoked, what they do, and where each of them is named across the four collections.",

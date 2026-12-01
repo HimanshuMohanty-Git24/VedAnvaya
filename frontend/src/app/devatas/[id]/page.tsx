@@ -1,9 +1,15 @@
+import { access } from "node:fs/promises";
+import path from "node:path";
 import { ArrowsLeftRight } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { AskAboutButton } from "@/components/ask/ask-about-button";
 import { DerivedMetricCard } from "@/components/derived-metric";
+import {
+    DevataHeroStage,
+    type DevataMythicProfile,
+} from "@/components/devata/devata-hero-stage";
 import { LoadFailure, NothingHere } from "@/components/empty-state";
 import { Action } from "@/components/home/sections";
 import { MeasureChart, RankedFacts, type MeasureRow } from "@/components/measure";
@@ -18,7 +24,28 @@ import {
     type DevataPassagePage,
     type DevataProfile,
 } from "@/lib/api";
+import { ensureDevanagari } from "@/lib/iast-to-devanagari";
 import { humanizePredicate, titleCase } from "@/lib/knowledge";
+import "@/styles/devata-roop.css";
+
+export const dynamic = "force-dynamic";
+
+async function findPersistedDeityRoopArt(entityKey: string): Promise<string | null> {
+    const safe = entityKey.replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 80);
+    const dir = path.join(process.cwd(), "public", "art", "deities");
+    for (const ext of ["png", "svg"] as const) {
+        try {
+            await access(path.join(dir, `${safe}.${ext}`));
+            return `/art/deities/${safe}.${ext}`;
+        } catch {
+            // Try next extension
+        }
+    }
+    if (entityKey === "VG:DEVATA:INDRAH") {
+        return "/art/indra-storm.jpg";
+    }
+    return null;
+}
 
 /**
  * Identities the corpus does not lexically separate. The graph separates them as an
@@ -63,13 +90,22 @@ export default async function DevataPage({ params }: Params) {
     }
     const deity = result.data;
 
-    const [insightResult, mentionPassages, ascriptionPassages] = await Promise.all([
-        load<DevataInsight>(`/insights/devatas/${encoded(decodedId)}`),
-        load<DevataPassagePage>(`/devatas/${encoded(decodedId)}/passages?basis=mention&limit=8`),
-        load<DevataPassagePage>(`/devatas/${encoded(decodedId)}/passages?basis=ascription&limit=8`),
-    ]);
+    const [insightResult, mentionPassages, ascriptionPassages, mythicResult, persistedRoopArt] =
+        await Promise.all([
+            load<DevataInsight>(`/insights/devatas/${encoded(decodedId)}`),
+            load<DevataPassagePage>(`/devatas/${encoded(decodedId)}/passages?basis=mention&limit=8`),
+            load<DevataPassagePage>(
+                `/devatas/${encoded(decodedId)}/passages?basis=ascription&limit=8`,
+            ),
+            load<DevataMythicProfile>(`/devatas/${encoded(decodedId)}/mythic-profile`),
+            findPersistedDeityRoopArt(decodedId),
+        ]);
     const insight = insightResult.ok ? insightResult.data : null;
+    const mythicProfile = mythicResult.ok ? mythicResult.data : null;
     const identity = IDENTITY_PAIRS[decodedId];
+    const devanagariName = ensureDevanagari(
+        deity.preferred_label ?? deity.label_iast ?? deity.display_label ?? decodedId,
+    );
 
     const byVeda = [...(deity.mentions_by_veda ?? [])].sort(
         (a, b) => (vedaOrder[a.veda ?? ""] ?? 9) - (vedaOrder[b.veda ?? ""] ?? 9),
@@ -108,40 +144,11 @@ export default async function DevataPage({ params }: Params) {
 
     return (
         <div className="va-page va-profile profile-page">
-            <header className="va-archive-head">
+            <div style={{ marginBottom: "0.85rem", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "0.75rem" }}>
                 <Link className="va-work-back" href="/devatas">
                     Deity atlas
                 </Link>
-                <p className="va-archive-kind">Deity</p>
-                {/*
-                 * The Sanskrit name is the heading and the English is its gloss, because the
-                 * English is a convention of translation and the Sanskrit is what the corpus
-                 * holds. It is set in the reading face, not the display face: it carries
-                 * combining marks, and the display face has no `mark` table to place them.
-                 */}
-                <h1 className="va-archive-name" lang="sa">
-                    {deity.preferred_label ?? deity.label_iast}
-                </h1>
-                <p className="va-archive-english">{deity.display_label}</p>
-                <p className="va-archive-gloss">{deity.short_description}</p>
-
-                <div className="va-archive-meta">
-                    <span className="va-profile-status">
-                        <KnowledgeStatus status={deity.data_status} compact />
-                    </span>
-                    {deity.axes?.length ? (
-                        <span>{deity.axes.map((axis) => humanizePredicate(axis)).join(" · ")}</span>
-                    ) : null}
-                </div>
-
-                {deity.epithets?.length ? (
-                    <p className="va-archive-epithets">
-                        <span>Epithets</span>
-                        <em lang="sa">{deity.epithets.slice(0, 6).join(", ")}</em>
-                    </p>
-                ) : null}
-
-                <div className="va-archive-actions">
+                <div className="va-archive-actions" style={{ marginTop: 0 }}>
                     <Action href={`/graph?node=${encoded(deity.id)}`}>Explore connections</Action>
                     <AskAboutButton
                         entityLabel={deity.display_label ?? deity.preferred_label ?? decodedId}
@@ -149,7 +156,35 @@ export default async function DevataPage({ params }: Params) {
                         variant="quiet"
                     />
                 </div>
-            </header>
+            </div>
+
+            {mythicProfile ? (
+                <DevataHeroStage
+                    devanagariName={devanagariName}
+                    epithets={deity.epithets ?? []}
+                    initialRoopArt={persistedRoopArt}
+                    profile={mythicProfile}
+                />
+            ) : (
+                <header className="va-archive-head">
+                    <p className="va-archive-kind">Deity</p>
+                    <h1 className="va-archive-name" lang="sa">
+                        {deity.preferred_label ?? deity.label_iast}
+                    </h1>
+                    <p className="va-archive-english">{deity.display_label}</p>
+                    <p className="va-archive-gloss">{deity.short_description}</p>
+                    <div className="va-archive-meta">
+                        <span className="va-profile-status">
+                            <KnowledgeStatus status={deity.data_status} compact />
+                        </span>
+                        {deity.axes?.length ? (
+                            <span>
+                                {deity.axes.map((axis) => humanizePredicate(axis)).join(" · ")}
+                            </span>
+                        ) : null}
+                    </div>
+                </header>
+            )}
 
             {identity && (
                 <Caveat title="Two records, one word" tone="boundary">
@@ -163,69 +198,82 @@ export default async function DevataPage({ params }: Params) {
 
             <div className="profile-grid">
                 <div className="profile-main">
-                    <section>
-                        <div className="section-heading small">
-                            <h2>Across the four Vedas</h2>
-                            <p>
-                                Where this deity is named in the text, counted per collection.
-                                Certain and probable mentions are included; ambiguous ones are held
-                                back and shown separately below.
-                            </p>
-                        </div>
-                        <MeasureChart
-                            id="mentions-by-veda"
-                            title="Named in the text"
-                            definition="Passages in which a registered form of this name occurs, counted once per passage."
-                            scope={`Measured over ${(deity.mention_scope ?? []).map((code) => vedaNames[code] ?? code).join(", ")}.`}
-                            caveat="These are Sanskrit surface matches and therefore lower bounds. Being named is not the same as the passage being about the deity."
-                            rows={mentionRows}
-                            unit="passages"
-                        />
+                    <details className="va-deity-corpus-drawer">
+                        <summary className="va-deity-corpus-summary">
+                            Corpus Mentions &amp; Textual Apparatus (Across the Four Vedas)
+                        </summary>
+                        <div className="va-deity-corpus-body">
+                            <section>
+                                <div className="section-heading small">
+                                    <h2>Across the four Vedas</h2>
+                                    <p>
+                                        Where this deity is named in the text, counted per
+                                        collection. Certain and probable mentions are included;
+                                        ambiguous ones are held back and shown separately below.
+                                    </p>
+                                </div>
+                                <MeasureChart
+                                    id="mentions-by-veda"
+                                    title="Named in the text"
+                                    definition="Passages in which a registered form of this name occurs, counted once per passage."
+                                    scope={`Measured over ${(deity.mention_scope ?? []).map((code) => vedaNames[code] ?? code).join(", ")}.`}
+                                    caveat="These are Sanskrit surface matches and therefore lower bounds. Being named is not the same as the passage being about the deity."
+                                    rows={mentionRows}
+                                    unit="passages"
+                                />
 
-                        <div className="certainty-split">
-                            <div>
-                                <strong>{deity.certainty.certain_count.toLocaleString()}</strong>
-                                <span>Certain</span>
-                            </div>
-                            <div>
-                                <strong>{deity.certainty.probable_count.toLocaleString()}</strong>
-                                <span>Probable</span>
-                            </div>
-                            <div className="is-ambiguous">
-                                <strong>{ambiguous.toLocaleString()}</strong>
-                                <span>Ambiguous</span>
-                                <small>
-                                    Held back from every figure above. The referent could not be
-                                    resolved, so counting these would overstate the deity.
-                                </small>
-                            </div>
-                        </div>
-                    </section>
+                                <div className="certainty-split">
+                                    <div>
+                                        <strong>
+                                            {deity.certainty.certain_count.toLocaleString()}
+                                        </strong>
+                                        <span>Certain</span>
+                                    </div>
+                                    <div>
+                                        <strong>
+                                            {deity.certainty.probable_count.toLocaleString()}
+                                        </strong>
+                                        <span>Probable</span>
+                                    </div>
+                                    <div className="is-ambiguous">
+                                        <strong>{ambiguous.toLocaleString()}</strong>
+                                        <span>Ambiguous</span>
+                                        <small>
+                                            Held back from every figure above. The referent could
+                                            not be resolved, so counting these would overstate the
+                                            deity.
+                                        </small>
+                                    </div>
+                                </div>
+                            </section>
 
-                    <section>
-                        <div className="section-heading small">
-                            <h2>Ascribed by the apparatus</h2>
-                            <p>
-                                The traditional hymn dedication, which is a different kind of record
-                                from being named in a verse. The two are never summed.
-                            </p>
+                            <section>
+                                <div className="section-heading small">
+                                    <h2>Ascribed by the apparatus</h2>
+                                    <p>
+                                        The traditional hymn dedication, which is a different kind
+                                        of record from being named in a verse. The two are never
+                                        summed.
+                                    </p>
+                                </div>
+                                <MeasureChart
+                                    id="attribution-split"
+                                    title="How the ascription was recorded"
+                                    definition="Passages carrying this deity as their dedication, split by whether the source states it verse by verse or the hymn heading was projected downward."
+                                    scope={
+                                        scopeOfAttribution.length
+                                            ? `The ascription apparatus exists for ${scopeOfAttribution.join(", ")} only. A zero elsewhere is a missing apparatus, not an absent deity.`
+                                            : undefined
+                                    }
+                                    rows={attributionRows}
+                                    unit="passages"
+                                />
+                                {insight?.ascription_note && (
+                                    <p className="panel-note">{insight.ascription_note}</p>
+                                )}
+                            </section>
                         </div>
-                        <MeasureChart
-                            id="attribution-split"
-                            title="How the ascription was recorded"
-                            definition="Passages carrying this deity as their dedication, split by whether the source states it verse by verse or the hymn heading was projected downward."
-                            scope={
-                                scopeOfAttribution.length
-                                    ? `The ascription apparatus exists for ${scopeOfAttribution.join(", ")} only. A zero elsewhere is a missing apparatus, not an absent deity.`
-                                    : undefined
-                            }
-                            rows={attributionRows}
-                            unit="passages"
-                        />
-                        {insight?.ascription_note && (
-                            <p className="panel-note">{insight.ascription_note}</p>
-                        )}
-                    </section>
+                    </details>
 
                     <section className="profile-sections">
                         <RankedFacts
