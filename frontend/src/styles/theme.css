@@ -366,13 +366,13 @@
 
     --va-line-hairline: var(--va-night-line);
     --va-line-strong: var(--va-night-line-strong);
-    --va-line-focus: var(--va-rubric-400);
+    --va-line-focus: var(--va-gold-400);
 
-    --va-accent-base: var(--va-rubric-400); /* 4.95:1, AA */
-    --va-accent-text: var(--va-rubric-300); /* 8.41:1, AAA */
-    --va-accent-hover: var(--va-rubric-300);
-    --va-accent-soft: var(--va-rubric-950);
-    --va-rubric: var(--va-rubric-400);
+    --va-accent-base: var(--va-gold-400); /* obsidian-gold sacred accent */
+    --va-accent-text: #dec48a; /* high contrast aged gold on obsidian */
+    --va-accent-hover: #e8d2a0;
+    --va-accent-soft: var(--va-gold-950);
+    --va-rubric: var(--va-gold-400);
 
     --va-tone-evidenced: var(--va-verdigris-300); /* 7.78:1, AAA */
     --va-tone-evidenced-surface: var(--va-verdigris-950); /* pair 6.29:1, AA */

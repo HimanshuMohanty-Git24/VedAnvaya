@@ -1,3 +1,5 @@
+import { access } from "node:fs/promises";
+import path from "node:path";
 import { ArrowLeft, ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -6,8 +8,15 @@ import { AskAboutButton } from "@/components/ask/ask-about-button";
 import { LoadFailure } from "@/components/empty-state";
 import { Action } from "@/components/home/sections";
 import { Apparatus } from "@/components/reader/apparatus";
+import { AnvayakramaSlide } from "@/components/reader/anvayakrama-slide";
+import { DeityAtmosphereLayer } from "@/components/reader/deity-atmosphere-layer";
 import { Folio, FolioNote, Shelfmark } from "@/components/reader/folio";
 import { WitnessColumn } from "@/components/reader/witness-column";
+import {
+    resolveAtmosphereSignature,
+    resolveRishiLightSignature,
+} from "@/lib/deity-atmosphere";
+import { ensureDevanagari } from "@/lib/iast-to-devanagari";
 import {
     crumbLevelName,
     crumbValue,
@@ -43,6 +52,8 @@ import {
  * referent certainty, an absent translation is a statement about the layer rather than a
  * blank, and a caveat is printed rather than summarised.
  */
+
+export const dynamic = "force-dynamic";
 
 type Params = { params: Promise<{ key: string }> };
 
@@ -178,6 +189,20 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     };
 }
 
+async function findPersistedGeneratedArt(canonicalKey: string): Promise<string | null> {
+    const safe = canonicalKey.replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 80);
+    const dir = path.join(process.cwd(), "public", "art", "generated");
+    for (const ext of ["png", "svg"] as const) {
+        try {
+            await access(path.join(dir, `${safe}.${ext}`));
+            return `/art/generated/${safe}.${ext}`;
+        } catch {
+            // Try next extension
+        }
+    }
+    return null;
+}
+
 export default async function PassagePage({ params }: Params) {
     const { key: rawKey } = await params;
     const key = routeId(rawKey);
@@ -263,8 +288,104 @@ export default async function PassagePage({ params }: Params) {
     const translated = reader.translations.items ?? [];
     const script = primary?.script === "DEVANAGARI" ? "DEVANAGARI" : "IAST";
 
+    const atmosphere = resolveAtmosphereSignature({
+        canonicalKey: reader.canonical_key,
+        devataNames: (reader.devatas?.items ?? [])
+            .map((d) => d.display_label)
+            .filter((v): v is string => Boolean(v)),
+        mentionedDevataNames: (reader.mentioned_devatas?.items ?? [])
+            .map((d) => d.display_label)
+            .filter((v): v is string => Boolean(v)),
+    });
+
+    const rishiNames = (reader.rishis?.items ?? [])
+        .map((r) => r.display_label)
+        .filter((v): v is string => Boolean(v));
+    const rishiLight = resolveRishiLightSignature(rishiNames, ensureDevanagari);
+
+    // Hydrate any previously Nano-Banana-generated public artwork from public/art/generated/
+    // so Focus Image Mode persists across page navigation and browser refreshes.
+    const persistedArt = !atmosphere.focus
+        ? await findPersistedGeneratedArt(reader.canonical_key)
+        : null;
+    const resolvedAtmosphere =
+        persistedArt && primary?.text
+            ? {
+                  ...atmosphere,
+                  backdropArt: persistedArt,
+                  focus: {
+                      canonicalKey: reader.canonical_key,
+                      titleDevanagari:
+                          ensureDevanagari(primary.text, script).split(/[।॥]/)[0]?.trim() ||
+                          reader.canonical_citation ||
+                          reader.canonical_key,
+                      subtitleDevanagari: `${reader.canonical_citation ?? reader.display_label} · ${
+                          reader.devatas?.items?.[0]?.display_label ??
+                          reader.mentioned_devatas?.items?.[0]?.display_label ??
+                          "देवता"
+                      }`,
+                      messageDevanagari: ensureDevanagari(primary.text, script),
+                      messageEnglish: translated[0]?.text ?? "",
+                      anvayarthaGujarati: "",
+                      niruktaNote: `द्रष्टा · ${rishiLight.nameDevanagari}`,
+                      sourceCitation:
+                          reader.canonical_citation ?? reader.display_label ?? reader.canonical_key,
+                      backdropArt: persistedArt,
+                      archetype: atmosphere.archetype,
+                  },
+              }
+            : atmosphere;
+
     return (
-        <div className="va-reader">
+        <div
+            className={`va-reader va-reader-themed is-${resolvedAtmosphere.archetype}`}
+            data-atmosphere-signature={resolvedAtmosphere.signatureId}
+            data-rishi-light={rishiLight.oklchLight}
+            style={
+                {
+                    "--va-rishi-light-oklch": rishiLight.oklchLight,
+                    "--va-rishi-word-glow": rishiLight.oklchWordGlow,
+                } as React.CSSProperties
+            }
+        >
+            <DeityAtmosphereLayer
+                next={
+                    reader.next
+                        ? {
+                              canonicalKey: reader.next.canonical_key,
+                              label: reader.next.display_label ?? reader.next.canonical_key,
+                          }
+                        : null
+                }
+                passageMeta={
+                    primary?.text
+                        ? {
+                              canonicalKey: reader.canonical_key,
+                              citation:
+                                  reader.canonical_citation ??
+                                  reader.display_label ??
+                                  reader.canonical_key,
+                              devata: (reader.devatas?.items?.[0]?.display_label ??
+                                  reader.mentioned_devatas?.items?.[0]?.display_label ??
+                                  "देवता") as string,
+                              rishi: rishiLight.nameDevanagari,
+                              devanagari: ensureDevanagari(primary.text, script),
+                              meaning: translated[0]?.text ?? null,
+                          }
+                        : undefined
+                }
+                previous={
+                    reader.previous
+                        ? {
+                              canonicalKey: reader.previous.canonical_key,
+                              label:
+                                  reader.previous.display_label ?? reader.previous.canonical_key,
+                          }
+                        : null
+                }
+                rishiLight={rishiLight}
+                signature={resolvedAtmosphere}
+            />
             <nav aria-label="Passage location" className="va-reader-where">
                 <Link href={`/vedas/${workSlugs[reader.veda] ?? "rigveda"}`}>
                     {readableWorkLabel(reader.work_display_label)}
@@ -303,65 +424,18 @@ export default async function PassagePage({ params }: Params) {
                     </header>
 
                     {primary?.text ? (
-                        /*
-                         * The verse, and the margin beside it.
-                         *
-                         * The two lines that used to sit above and below the text - which
-                         * script this is and who printed it - are now in the margin. Neither
-                         * is a statement the verse makes, and both were interrupting the one
-                         * that is: a reader met "ROMANISED, ACCENTED · AUFRECHT EDITION" in
-                         * tracked upper case before they met the Sanskrit. In the margin they
-                         * are still one glance away and no longer in the way.
-                         *
-                         * Nothing is hidden by this. Below 84rem the margin folds back under
-                         * the block and both lines are printed in full.
-                         */
-                        <Folio
-                            label="Apparatus for the Sanskrit text"
-                            registration
-                            notes={
-                                <>
-                                    <FolioNote term="Witness">
-                                        <p title={primary.witness_id ?? undefined}>
-                                            {witnessName(primary.witness_id) ??
-                                                "Not identified in this build"}
-                                        </p>
-                                        <p>
-                                            {script === "DEVANAGARI" ? "Devanagari" : "Romanised"}
-                                            {primary.accented
-                                                ? ", accented"
-                                                : ", without accents"}
-                                        </p>
-                                    </FolioNote>
-                                    {provenanceLine(primary) ? (
-                                        <FolioNote term="Printed from">
-                                            <p>{provenanceLine(primary)}</p>
-                                        </FolioNote>
-                                    ) : null}
-                                    {reader.graph_neighbour_count ? (
-                                        <FolioNote term="In the graph">
-                                            <p>
-                                                <Link
-                                                    href={`/graph?node=${encoded(reader.canonical_key)}`}
-                                                >
-                                                    {reader.graph_neighbour_count.toLocaleString(
-                                                        "en-GB",
-                                                    )}{" "}
-                                                    connections
-                                                </Link>
-                                            </p>
-                                        </FolioNote>
-                                    ) : null}
-                                </>
-                            }
-                        >
-                            <section aria-label="Sanskrit text" className="va-verse">
-                                {/*
-                                 * The verse, and the control that opens a second witness
-                                 * beside it. See `WitnessColumn`: one control, one region,
-                                 * a column at 62rem and above and a stacked disclosure
-                                 * below it, and no diff between the two texts.
-                                 */}
+                        <section aria-label="Sanskrit text and Anvayakrama" className="va-verse va-verse-fullwidth">
+                            <AnvayakramaSlide
+                                anvayarthaGujarati={atmosphere.focus?.anvayarthaGujarati ?? null}
+                                devanagariText={ensureDevanagari(primary.text, script)}
+                                devataLabel={
+                                    (reader.devatas?.items?.[0]?.display_label ??
+                                        reader.mentioned_devatas?.items?.[0]?.display_label ??
+                                        "देवता") as string
+                                }
+                                rishiLabel={rishiLight.nameDevanagari}
+                                translationText={translated[0]?.text ?? null}
+                            >
                                 <WitnessColumn
                                     alternates={alternates.map((surface) => ({
                                         key: `${surface.witness_id}-${surface.surface}`,
@@ -373,15 +447,23 @@ export default async function PassagePage({ params }: Params) {
                                         name:
                                             witnessName(surface.witness_id) ??
                                             "the unidentified witness",
-                                        /* Stated only where it differs from the primary's,
-                                           so the same edition and licence is not printed
-                                           twice on one screen. */
                                         provenance:
                                             provenanceLine(surface) === provenanceLine(primary)
                                                 ? null
                                                 : provenanceLine(surface),
                                         accented: surface.accented,
                                     }))}
+                                    entities={{
+                                        devatas: (reader.devatas?.items ?? [])
+                                            .map((d) => d.display_label)
+                                            .filter((v): v is string => Boolean(v)),
+                                        rishis: (reader.rishis?.items ?? [])
+                                            .map((r) => r.display_label)
+                                            .filter((v): v is string => Boolean(v)),
+                                        chandas: (reader.chandas?.items ?? [])
+                                            .map((c) => c.display_label)
+                                            .filter((v): v is string => Boolean(v)),
+                                    }}
                                     primary={{
                                         key: "primary",
                                         text: primary.text,
@@ -390,22 +472,51 @@ export default async function PassagePage({ params }: Params) {
                                         accented: primary.accented,
                                     }}
                                 />
-                            </section>
-                        </Folio>
+                            </AnvayakramaSlide>
+                        </section>
                     ) : (
                         <KnowledgeStatus status={reader.text.data_status} />
                     )}
 
-                    {recitation ? (
+                    {recitation || primary?.text ? (
                         <RecitationPlayer
-                            key={recitation.audio_id}
-                            /* The accent trace is derived from the text this page prints,
-                               so the player is handed that text rather than fetching or
-                               guessing at one. A verse with no primary surface passes null
-                               and the player draws no contour. */
+                            key={recitation?.audio_id ?? `vagdhenu-${reader.canonical_key}`}
                             script={script}
                             text={primary?.text}
-                            track={recitation}
+                            track={
+                                recitation ?? {
+                                    audio_id: `vagdhenu:${reader.canonical_key}`,
+                                    title: `${reader.canonical_citation ?? reader.display_label} — Vāgdhenu narration`,
+                                    audio_type: "RECITATION",
+                                    scope: {
+                                        scope_type: "MANTRA",
+                                        scope_key: reader.canonical_key,
+                                        scope_citation: reader.canonical_citation ?? reader.display_label,
+                                        covers_requested_passage: true,
+                                        levels_above: 0,
+                                        scope_note: `वाग्धेनु-पारायणम् · On-demand Vāgdhenu Rust narration (${reader.canonical_citation ?? reader.display_label})`,
+                                    },
+                                    availability: "AVAILABLE",
+                                    publication_tier: "SOURCE_MAPPED_UNREVIEWED",
+                                    review_note:
+                                        "Synthesized on demand by the local Rust Vāgdhenu engine (Kannada script routing + Laghu/Guru vṛtta meter + Vedic svara contours).",
+                                    mapping_confidence: "EXACT",
+                                    mapping_method: "ON_DEMAND_VAGDHENU_RS",
+                                    text_verified: true,
+                                    source: {
+                                        name: "Vāgdhenu (Rust local engine)",
+                                        page: "https://github.com/prathoshap/vagdhenu",
+                                        open_in_new_window: true,
+                                    },
+                                    playback: {
+                                        mode: "PROXIED_STREAM",
+                                        stream_url: null,
+                                        media_url: null,
+                                        supports_seek: true,
+                                        media_kind: "audio",
+                                    },
+                                }
+                            }
                         />
                     ) : null}
 

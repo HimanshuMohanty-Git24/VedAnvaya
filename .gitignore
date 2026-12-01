@@ -130,3 +130,8 @@ reel/
 # Personal interview and call-preparation notes: private working material, not project
 # documentation.
 docs/interview/
+
+# macOS Finder metadata & Rust local build artifacts
+.DS_Store
+**/.DS_Store
+services/vagdhenu-rs/target/

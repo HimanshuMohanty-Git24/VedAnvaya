@@ -8,6 +8,7 @@ import { ArchiveStrip, type ArchiveEntry } from "@/components/home/archive-strip
 import { Action, Heading, Kicker, Section, SectionRule } from "@/components/home/sections";
 import { ServiceUnavailable } from "@/components/empty-state";
 import { pageMetadata } from "@/lib/site";
+import { ensureDevanagari } from "@/lib/iast-to-devanagari";
 import {
     encoded,
     load,
@@ -22,9 +23,9 @@ import {
 } from "@/lib/api";
 
 export const metadata = pageMetadata({
-    title: "VedAnvaya — The Vedas, connected",
+    title: "Vedarūpa — वेदरूप · The Vedas & Itihāsa, connected",
     description:
-        "Read the four Vedic Samhitas as one connected corpus: 20,210 canonical mantras with translation, recitation, notation, entities and cross-Veda textual reuse.",
+        "Read the four Vedic Samhitas and Vālmīki Rāmāyaṇa as one connected obsidian-gold corpus: Devanagari mantras over Romanized IAST, translations, recitations, and interactive 3D knowledge graphs.",
     pathname: "/",
 });
 
@@ -386,22 +387,88 @@ export default async function Home() {
 
 /* ------------------------------------------------------------------ S1 hero - */
 
+const RIGVEDA_SEQUENCE_LINKS: Array<{
+    key: string;
+    citation: string;
+    devaNum: string;
+    opening: string;
+    devata: string;
+}> = [
+    {
+        key: "VG:RV:SAK:M01:S001:V001",
+        citation: "RV 1.1.1",
+        devaNum: "१.१.१",
+        opening: "अ॒ग्निमी॑ळे पु॒रोहि॑तम्",
+        devata: "अग्निः",
+    },
+    {
+        key: "VG:RV:SAK:M01:S001:V002",
+        citation: "RV 1.1.2",
+        devaNum: "१.१.२",
+        opening: "अ॒ग्निः पूर्वे॑भि॒र्ऋषि॑भिः",
+        devata: "अग्निः",
+    },
+    {
+        key: "VG:RV:SAK:M01:S002:V001",
+        citation: "RV 1.2.1",
+        devaNum: "१.२.१",
+        opening: "वाय॒वा या॑हि दर्शते॒मे",
+        devata: "वायुः",
+    },
+    {
+        key: "VG:RV:SAK:M01:S002:V002",
+        citation: "RV 1.2.2",
+        devaNum: "१.२.२",
+        opening: "वाय॑ उ॒क्थेभि॑र्जरन्ते",
+        devata: "वायुः",
+    },
+    {
+        key: "VG:RV:SAK:M01:S002:V003",
+        citation: "RV 1.2.3",
+        devaNum: "१.२.३",
+        opening: "वायो॒ तव॑ प्रपृञ्च॒ती धेना॑",
+        devata: "वायुः",
+    },
+    {
+        key: "VG:RV:SAK:M01:S032:V014",
+        citation: "RV 1.32.14",
+        devaNum: "१.३२.१४",
+        opening: "अहे॑र्या॒तारं॒ कम॑पश्य इन्द्र",
+        devata: "इन्द्रः · भय होना गलत नहीं है",
+    },
+    {
+        key: "VG:RV:SAK:M02:S004:V004",
+        citation: "RV 2.4.4",
+        devaNum: "२.४.४",
+        opening: "अ॒स्य र॒ण्वा स्वस्ये॑व पु॒ष्टिः",
+        devata: "अग्निः",
+    },
+    {
+        key: "VG:RV:SAK:M03:S062:V010",
+        citation: "RV 3.62.10",
+        devaNum: "३.६२.१०",
+        opening: "तत्स॑वि॒तुर्वरे॑ण्यम्",
+        devata: "सविता",
+    },
+    {
+        key: "VG:RV:SAK:M10:S129:V001",
+        citation: "RV 10.129.1",
+        devaNum: "१०.१२९.१",
+        opening: "नास॑दासी॒न्नो सदा॑सीत्",
+        devata: "परमात्मा",
+    },
+];
+
 function Hero({
     collections,
     recitations,
     verses,
-    world,
 }: {
     collections: number;
     recitations: number | null;
     verses: number | null;
     world: WorldSlice | null;
 }) {
-    /*
-     * The signal line is institutional proof, not a growth metric, so it is set at the size
-     * of a caption and placed below the actions rather than above the headline. Four figures
-     * would start to read as a dashboard; three do not.
-     */
     const signals = [
         verses ? `${number(verses)} canonical mantras` : null,
         collections ? `${collections} Samhita corpora` : null,
@@ -416,7 +483,7 @@ function Hero({
                         वेदान्वय
                     </p>
                     <h1 className="va-hero-headline">
-                        VedAnvaya <span className="va-hero-em">— The Vedas, connected.</span>
+                        VedAnvaya <span className="va-hero-em">— The Four Vedas, connected.</span>
                     </h1>
 
                     {/* The five verbs, each one a destination. Set as a rail directly under
@@ -432,9 +499,9 @@ function Hero({
                     </ul>
 
                     <p className="va-hero-lede">
-                        Four Samhitas held as one corpus. Read any verse in Sanskrit with its
-                        recitation and its translation, follow a deity or a formula across the
-                        collections, and see the evidence behind every connection.
+                        Four Vedic Samhitas held as one provenance-aware knowledge graph. Read every
+                        mantra in Devanagari with colored svara connotations, inspect Aṣṭādhyāyī
+                        breakdowns, and explore cross-Veda connections.
                     </p>
                     <div className="va-hero-actions">
                         <Link className="va-button" href="/vedas">
@@ -450,7 +517,55 @@ function Hero({
                 </div>
 
                 <div className="va-hero-figure">
-                    <WorldPreviewPanel slice={world} />
+                    <aside
+                        aria-label="Rigveda shloka sequence"
+                        className="va-hero-sequence-box"
+                    >
+                        <div className="va-hero-seq-head">
+                            <span className="devanagari" lang="sa">
+                                ऋग्वेद · मन्त्र-क्रमः (1.1.1 → 1.2.3)
+                            </span>
+                            <Link className="va-hero-seq-search" href="/devanagari-search">
+                                देवनागरी खोज →
+                            </Link>
+                        </div>
+
+                        <ul className="va-hero-seq-list">
+                            {RIGVEDA_SEQUENCE_LINKS.map((item) => (
+                                <li key={item.key}>
+                                    <Link
+                                        className="va-hero-seq-row"
+                                        href={`/passage/${encoded(item.key)}`}
+                                    >
+                                        <span className="va-hero-seq-num devanagari" lang="sa">
+                                            {item.devaNum}
+                                        </span>
+                                        <span className="va-hero-seq-text">
+                                            <span
+                                                className="va-hero-seq-opening devanagari"
+                                                lang="sa"
+                                            >
+                                                {item.opening}
+                                            </span>
+                                            <span className="va-hero-seq-meta">
+                                                {item.citation} ·{" "}
+                                                <span className="devanagari" lang="sa">
+                                                    {item.devata}
+                                                </span>
+                                            </span>
+                                        </span>
+                                        <span className="va-hero-seq-arrow" aria-hidden="true">
+                                            →
+                                        </span>
+                                    </Link>
+                                </li>
+                            ))}
+                        </ul>
+
+                        <div className="va-hero-seq-foot">
+                            <Link href="/vedas/rigveda">ऋग्वेद सूची (All 10 Mandalas) →</Link>
+                        </div>
+                    </aside>
                 </div>
             </div>
         </section>
@@ -740,6 +855,9 @@ function Reading({ passage }: { passage: Loaded<Passage> }) {
     const iast = passage.ok
         ? passage.data.text.surfaces.find((s) => s.script === "IAST")
         : undefined;
+    const devanagari = passage.ok
+        ? ensureDevanagari(passage.data.text.devanagari || iast?.text || "")
+        : "";
 
     return (
         <Section className="va-split" tone="sunk">
@@ -748,8 +866,22 @@ function Reading({ passage }: { passage: Loaded<Passage> }) {
                     <p className="va-verse-citation">
                         {passage.ok ? passage.data.canonical_citation : "RV 1.1.1"}
                     </p>
+                    {devanagari ? (
+                        <p className="va-sanskrit devanagari" data-script="DEVANAGARI" lang="sa">
+                            {devanagari}
+                        </p>
+                    ) : null}
                     {iast ? (
-                        <p className="va-sanskrit" data-script="IAST" lang="sa">
+                        <p
+                            className="va-sanskrit"
+                            data-script="IAST"
+                            lang="sa"
+                            style={{
+                                marginTop: "0.65rem",
+                                fontSize: "0.98rem",
+                                color: "var(--va-text-secondary)",
+                            }}
+                        >
                             {iast.text}
                         </p>
                     ) : null}
@@ -986,6 +1118,7 @@ function Ask({
 function FeaturedVerse({ featured }: { featured: Loaded<Passage> }) {
     if (!featured.ok) return null;
     const iast = featured.data.text.surfaces.find((s) => s.script === "IAST");
+    const devanagari = ensureDevanagari(featured.data.text.devanagari || iast?.text || "");
     const translation = featured.data.translations.items[0];
     if (!iast || !translation) return null;
 
@@ -1007,9 +1140,27 @@ function FeaturedVerse({ featured }: { featured: Loaded<Passage> }) {
                     </span>
                     <span>{featured.data.canonical_citation}</span>
                 </p>
-                <blockquote className="va-sanskrit va-plate-verse" data-script="IAST" lang="sa">
+                {devanagari ? (
+                    <blockquote
+                        className="va-sanskrit devanagari va-plate-verse"
+                        data-script="DEVANAGARI"
+                        lang="sa"
+                    >
+                        {devanagari}
+                    </blockquote>
+                ) : null}
+                <p
+                    className="va-sanskrit"
+                    data-script="IAST"
+                    lang="sa"
+                    style={{
+                        marginTop: "0.75rem",
+                        fontSize: "1.05rem",
+                        color: "var(--va-text-secondary)",
+                    }}
+                >
                     {iast.text}
-                </blockquote>
+                </p>
                 <p className="va-plate-translation">{translation.text}</p>
                 <figcaption className="va-plate-caption">
                     <span>

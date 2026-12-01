@@ -8,7 +8,7 @@ are enforced in :mod:`vedagraph.api.services.entity_service` and
 
 from __future__ import annotations
 
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Path, Query
 
@@ -26,6 +26,10 @@ from vedagraph.api.models.entity import (
     MentionCertainty,
 )
 from vedagraph.api.services.entity_service import EntityService
+from vedagraph.api.services.mythic_powers import (
+    RuntimeMode,
+    get_or_seed_mythic_profile,
+)
 
 router = APIRouter(tags=["Devatas"], responses=COMMON_ERROR_RESPONSES)
 
@@ -234,3 +238,27 @@ def devata_network_endpoint(
     population: PopulationParam = DeityPopulation.DEITIES,
 ) -> DevataNetwork:
     return EntityService(repository).devata_network(devata_id, population=population)
+
+
+@router.get(
+    "/devatas/{devata_id}/mythic-profile",
+    summary="Deity mythic & superhero power profile (Neo4j-backed)",
+    description=(
+        "Returns the Devatā's cross-mythology & superhero power mapping (Greek Mythology, "
+        "Marvel, DC, and Combined Fusion Roop) along with its 3D blazing color scheme "
+        "stored directly on the `:Devata` node in Neo4j. Supports low-cost `primitive` "
+        "selection (`greek`, `marvel`, `dc`) or priced `combination` fusion at runtime."
+    ),
+    responses=COMMON_ERROR_RESPONSES,
+)
+def devata_mythic_profile_endpoint(
+    repository: RepositoryDep,
+    devata_id: DevataIdParam,
+    mode: Annotated[
+        RuntimeMode,
+        Query(
+            description="Runtime power selection mode: `combination` (all 3 fused) or low-cost primitive (`greek`, `marvel`, `dc`)."
+        ),
+    ] = "combination",
+) -> dict[str, Any]:
+    return get_or_seed_mythic_profile(repository, devata_id, mode=mode)

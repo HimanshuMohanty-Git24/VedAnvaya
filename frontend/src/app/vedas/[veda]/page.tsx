@@ -216,8 +216,17 @@ export default async function VedaPage({ params }: Params) {
                 </p>
                 <h1>{work.traditional_name ?? root.traditional_name ?? veda}</h1>
                 <p className="va-work-recension">{RECENSION[code]}</p>
-                <p className="va-work-edition">{EDITION[code]}</p>
             </header>
+
+            <ArchiveIndex
+                rootLabel={rootLabel}
+                rootLevelKey={rootLevel?.key}
+                rootRows={root.results?.items ?? []}
+                rootTotal={rootLevel?.passage_count}
+                workLabel={work.traditional_name ?? veda}
+            />
+
+            <p className="va-work-edition">{EDITION[code]}</p>
 
             <div className="va-work-band">
                 <div className="va-work-shape">
@@ -262,11 +271,6 @@ export default async function VedaPage({ params }: Params) {
                 </dl>
             </div>
 
-            {/*
-             * What the collection carries, before the index into it. This is the section the
-             * reader uses to decide where to go, and every entry in it was measured on this
-             * request rather than asserted here.
-             */}
             {carries.length ? (
                 <section className="va-work-carries">
                     <h2>What this collection carries</h2>
@@ -282,21 +286,6 @@ export default async function VedaPage({ params }: Params) {
                         <Link href="/limits">What this edition covers and excludes</Link>, and how
                         each kind of coverage is typed, is set out on the scope page.
                     </p>
-                    {/*
-                      * Two sentences that stay on the Samaveda's own page rather than moving
-                      * to /limits with the rest of the scope.
-                      *
-                      * Both guard against an inference this particular page invites and no
-                      * other one does. It lists source-explicit svara notation among what the
-                      * collection carries, and svara marks are the closest thing in this
-                      * product to music: a reader who meets them here, with the gāna
-                      * unmentioned, can reasonably conclude that the sung Samaveda is what
-                      * they are looking at. It is not. The marks are reproduced from a
-                      * printed witness and nothing in this build turns them into pitch.
-                      *
-                      * A link to a scope page does not close that, because the reader has no
-                      * reason to suspect there is anything to go and check.
-                      */}
                     {code === "SV" && (
                         <p className="va-work-scope">
                             The gāna song-books, in which these verses are actually sung, are
@@ -307,14 +296,6 @@ export default async function VedaPage({ params }: Params) {
                     )}
                 </section>
             ) : null}
-
-            <ArchiveIndex
-                rootLabel={rootLabel}
-                rootLevelKey={rootLevel?.key}
-                rootRows={root.results?.items ?? []}
-                rootTotal={rootLevel?.passage_count}
-                workLabel={work.traditional_name ?? veda}
-            />
 
             <div className="va-work-foot">
                 {audioResult.ok ? (

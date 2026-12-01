@@ -5,6 +5,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { AccentTrace } from "./reader/accent-trace";
 import { accentTrace } from "@/lib/accent-trace";
 import type { AudioTrack } from "@/lib/api";
+import { ensureDevanagari } from "@/lib/iast-to-devanagari";
 
 /**
  * The reader's recitation control.
@@ -93,8 +94,20 @@ export function RecitationPlayer({
      */
     const trace = useMemo(() => accentTrace(text, script), [text, script]);
 
-    const src = track.playback.stream_url ?? track.playback.media_url ?? null;
-    const isVideo = track.playback.media_kind === "video";
+    const devanagariForNarration = useMemo(
+        () => (text ? ensureDevanagari(text, script) : ""),
+        [text, script],
+    );
+
+    // Same-origin Vāgdhenu Rust narration stream (works on any 2020+ mobile phone over LAN/prod,
+    // replacing broken 127.0.0.1:8000 / flaky external VedSearch streams).
+    const vagdhenuSrc = useMemo(() => {
+        if (!devanagariForNarration.trim()) return null;
+        return `/vagdhenu/v1/narrate?text=${encodeURIComponent(devanagariForNarration)}`;
+    }, [devanagariForNarration]);
+
+    const src = vagdhenuSrc ?? track.playback.stream_url ?? track.playback.media_url ?? null;
+    const isVideo = !vagdhenuSrc && track.playback.media_kind === "video";
 
     useEffect(() => {
         const media = mediaRef.current;

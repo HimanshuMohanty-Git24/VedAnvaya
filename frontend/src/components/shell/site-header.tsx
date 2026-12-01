@@ -23,7 +23,7 @@ export function SiteHeader() {
     return (
         <header className="va-header">
             <div className="va-header-inner">
-                <Link className="va-header-brand" href="/" aria-label="VedAnvaya, home">
+                <Link className="va-header-brand" href="/" aria-label="Vedarūpa, home">
                     <Wordmark />
                 </Link>
 

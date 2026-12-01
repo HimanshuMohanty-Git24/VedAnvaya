@@ -68,17 +68,13 @@
     --va-slate-100: #e4e7ea;
     --va-slate-950: #1e242a;
 
-    /* --- Night. The dark paper.
-       Warm, not blue. #131410 is carbon ink pulled down, not a cool black, so
-       dark mode stays inside the manuscript metaphor instead of becoming a
-       different product at night. This is the decision most likely to be
-       second-guessed later, so it is written down here. ----------------------- */
-    --va-night-900: #0f100c;
-    --va-night-800: #131410;
-    --va-night-700: #1c1d17;
-    --va-night-600: #26271f;
-    --va-night-line: #2e3028;
-    --va-night-line-strong: #40423a;
+    /* --- Night. The dark paper — Vedarūpa / Visvarupa obsidian-gold palette. - */
+    --va-night-900: #080705;
+    --va-night-800: #0c0b08;
+    --va-night-700: #14120d;
+    --va-night-600: #1e1b13;
+    --va-night-line: #2a2419;
+    --va-night-line-strong: #463b27;
 
     /* ========================================================================
        Type.
@@ -118,7 +114,10 @@
     --va-font-ui: var(--font-inter), var(--font-charis), system-ui, -apple-system, "Segoe UI",
         sans-serif;
     --va-font-iast: var(--font-charis), "Charis SIL", Georgia, serif;
-    --va-font-deva: var(--font-noto-deva), "Noto Serif Devanagari", serif;
+    --va-font-deva: var(--font-noto-deva), var(--font-noto-deva-sans), "Noto Serif Devanagari", "Noto Sans Devanagari", "Siddhanta", "Kohinoor Devanagari", "Devanagari Sangam MN", "Sanskrit 2003", serif;
+    --va-font-gujarati: var(--font-noto-gujarati), "Noto Serif Gujarati", "Kohinoor Gujarati", "Shruti", serif;
+    --va-font-royal: var(--font-royal-serif), var(--font-royal-display), "Newsreader", "Playfair Display", Georgia, "Times New Roman", serif;
+    --va-font-royal-display: var(--font-royal-display), "Playfair Display", Georgia, "Times New Roman", serif;
     --va-font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
     /* Nine steps, replacing the 57 distinct sizes the audit counted. The two

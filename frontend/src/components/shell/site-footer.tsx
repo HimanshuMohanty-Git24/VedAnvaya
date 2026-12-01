@@ -35,7 +35,8 @@ const COLUMNS: { heading: string; links: { href: string; label: string }[] }[] =
             { href: "/visualizations", label: "Visualizations" },
             { href: "/devatas", label: "Deities" },
             { href: "/entities", label: "Entities" },
-            { href: "/ask", label: "Ask VedAnvaya" },
+            { href: "/explore/ramayana/read/2.9?v=vr%3A2.9.3", label: "Rāmāyaṇa 2.9.3" },
+            { href: "/ask", label: "Ask Vedarūpa" },
         ],
     },
     {
